@@ -1,8 +1,10 @@
 <?php
 
 use App\Shopping\Http\Controllers\ShoppingCatalogController;
+use App\Shopping\Http\Controllers\ShoppingInsightsController;
 use App\Shopping\Http\Controllers\ShoppingListController;
 use App\Shopping\Http\Controllers\ShoppingModuleController;
+use App\Shopping\Http\Controllers\ShoppingReceiptController;
 use App\Shopping\Http\Controllers\ShoppingStoreController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,18 @@ Route::middleware(['auth', 'verified', 'shopping.enabled'])->group(function (): 
     Route::post('shopping/stores', [ShoppingStoreController::class, 'store'])->name('shopping.stores.store');
     Route::patch('shopping/stores/{store}', [ShoppingStoreController::class, 'update'])->name('shopping.stores.update');
     Route::delete('shopping/stores/{store}', [ShoppingStoreController::class, 'destroy'])->name('shopping.stores.destroy');
+
+    Route::get('shopping/receipts', [ShoppingReceiptController::class, 'index'])->name('shopping.receipts.index');
+    Route::post('shopping/receipts', [ShoppingReceiptController::class, 'store'])->name('shopping.receipts.store');
+    Route::get('shopping/receipts/{receipt}', [ShoppingReceiptController::class, 'show'])->name('shopping.receipts.show');
+    Route::get('shopping/receipts/{receipt}/files/{file}', [ShoppingReceiptController::class, 'file'])->name('shopping.receipts.files.show');
+    Route::get('shopping/receipts/{receipt}/files/{file}/thumbnail', [ShoppingReceiptController::class, 'thumbnail'])->name('shopping.receipts.files.thumbnail');
+    Route::post('shopping/receipts/{receipt}/confirm', [ShoppingReceiptController::class, 'confirm'])->name('shopping.receipts.confirm');
+    Route::post('shopping/receipts/{receipt}/retry', [ShoppingReceiptController::class, 'retry'])->name('shopping.receipts.retry');
+    Route::delete('shopping/receipts/{receipt}', [ShoppingReceiptController::class, 'destroy'])->name('shopping.receipts.destroy');
+
+    Route::get('shopping/insights', [ShoppingInsightsController::class, 'index'])->name('shopping.insights.index');
+    Route::get('shopping/insights/items/{item}', [ShoppingInsightsController::class, 'itemHistory'])->name('shopping.insights.items.show');
 });
 
 /*

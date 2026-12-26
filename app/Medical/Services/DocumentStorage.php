@@ -2,8 +2,8 @@
 
 namespace App\Medical\Services;
 
-use App\Medical\Images\ImageNormaliser;
 use App\Medical\Models\MedicalDocument;
+use App\Support\Images\ImageNormaliser;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;

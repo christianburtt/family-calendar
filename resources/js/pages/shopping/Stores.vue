@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { FolderKanban, ListChecks, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
+import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -14,7 +15,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import shoppingRoutes from '@/routes/shopping';
-import catalogRoutes from '@/routes/shopping/catalog';
 import storeRoutes from '@/routes/shopping/stores';
 import type { ShoppingStoreRecord } from '@/types';
 
@@ -103,19 +103,8 @@ function deleteStore(store: ShoppingStoreRecord): void {
                 </p>
             </div>
 
-            <div class="flex items-center gap-2">
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="shoppingRoutes.index()">
-                        <ListChecks />
-                        List
-                    </Link>
-                </Button>
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="catalogRoutes.index()">
-                        <FolderKanban />
-                        Catalog
-                    </Link>
-                </Button>
+            <div class="flex flex-wrap items-center gap-2">
+                <ShoppingNav active="stores" />
                 <Button size="sm" @click="openCreate">
                     <Plus />
                     Add store

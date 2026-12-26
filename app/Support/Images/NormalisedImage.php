@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Medical\Images;
+namespace App\Support\Images;
 
 /**
  * A converted copy of an upload.

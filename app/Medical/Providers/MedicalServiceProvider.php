@@ -2,7 +2,6 @@
 
 namespace App\Medical\Providers;
 
-use App\Medical\Images\ImageNormaliser;
 use App\Medical\Metadata\MetadataManager;
 use App\Medical\Models\Dosar;
 use App\Medical\Models\MedicalDocument;
@@ -12,6 +11,7 @@ use App\Medical\Policies\MedicalDocumentPolicy;
 use App\Medical\Services\ActivityLog;
 use App\Medical\Services\DocumentStorage;
 use App\Medical\Services\Search\DocumentSearcher;
+use App\Support\Images\ImageNormaliser;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
