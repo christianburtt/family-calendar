@@ -20,7 +20,7 @@ test('the opper engine sends the file as base64 and never as a public url', func
     ]);
 
     Http::fake([
-        'api.opper.ai/v3/ocr' => Http::response([
+        'api.opper.ai/ocr' => Http::response([
             'id' => 'ocr_1',
             'model' => 'mistral/mistral-ocr-4-1',
             'pages' => [
@@ -40,7 +40,7 @@ test('the opper engine sends the file as base64 and never as a public url', func
     $result = $engine->extract($document);
 
     Http::assertSent(function ($request): bool {
-        return $request->url() === 'https://api.opper.ai/v3/ocr'
+        return $request->url() === 'https://api.opper.ai/ocr'
             && $request['model'] === 'mistral/mistral-ocr-4-1'
             && $request['document']['type'] === 'base64'
             && $request['document']['content'] === base64_encode('PDF-BYTES')
@@ -59,7 +59,7 @@ test('page numbers are one-based even when the engine reports zero-based indices
     Storage::disk('local')->put('scan.pdf', 'bytes');
 
     Http::fake([
-        'api.opper.ai/v3/ocr' => Http::response([
+        'api.opper.ai/ocr' => Http::response([
             'pages' => [
                 ['index' => 0, 'markdown' => 'one'],
                 ['index' => 1, 'markdown' => 'two'],
@@ -84,7 +84,7 @@ test('a refused request becomes a readable failure', function () {
     Storage::disk('local')->put('scan.pdf', 'bytes');
 
     Http::fake([
-        'api.opper.ai/v3/ocr' => Http::response(['error' => ['code' => 'bad', 'message' => 'File too large']], 413),
+        'api.opper.ai/ocr' => Http::response(['error' => ['code' => 'bad', 'message' => 'File too large']], 413),
     ]);
 
     $document = new MedicalDocument(['disk' => null, 'path' => 'scan.pdf', 'original_name' => 'x.pdf']);
