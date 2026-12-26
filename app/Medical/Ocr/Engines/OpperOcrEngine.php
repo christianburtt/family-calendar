@@ -7,7 +7,8 @@ use App\Medical\Ocr\OcrEngine;
 use App\Medical\Ocr\OcrException;
 use App\Medical\Ocr\OcrPage;
 use App\Medical\Ocr\OcrResult;
-use Illuminate\Support\Facades\Http;
+use App\Support\Opper\OpperClient;
+use RuntimeException;
 
 /**
  * Reads documents through an Opper gateway.
@@ -36,32 +37,22 @@ class OpperOcrEngine implements OcrEngine
             throw OcrException::requestFailed(__('the stored file is missing'));
         }
 
-        $request = [
-            'model' => $this->config['model'],
-            'document' => [
-                'type' => 'base64',
-                'content' => base64_encode((string) $disk->get($document->path)),
-                'document_name' => $document->original_name,
-            ],
-            'parameters' => [
-                'include_blocks' => true,
-                'confidence_scores_granularity' => 'page',
-            ],
-        ];
+        $client = OpperClient::fromConfig($this->config);
 
-        $response = Http::withToken((string) $this->config['api_key'])
-            ->timeout($this->config['timeout'])
-            ->acceptJson()
-            ->post(rtrim($this->config['base_url'], '/').'/ocr', $request);
-
-        if ($response->failed()) {
-            logger()->error('Opper OCR request failed: '.$response->status().' '.$response->body());
-            throw OcrException::requestFailed(
-                trim($response->json('error.message') ?? 'HTTP '.$response->status())
+        try {
+            $payload = $client->ocr(
+                bytes: (string) $disk->get($document->path),
+                documentName: $document->original_name,
+                parameters: [
+                    'include_blocks' => true,
+                    'confidence_scores_granularity' => 'page',
+                ],
             );
+        } catch (RuntimeException $e) {
+            throw OcrException::requestFailed($e->getMessage());
         }
 
-        $pages = $response->json('pages');
+        $pages = $payload['pages'] ?? null;
 
         if (! is_array($pages)) {
             throw OcrException::unreadableResponse();
@@ -70,6 +61,10 @@ class OpperOcrEngine implements OcrEngine
         $result = [];
 
         foreach ($pages as $index => $page) {
+            if (! is_array($page)) {
+                continue;
+            }
+
             $result[] = new OcrPage(
                 number: (int) ($page['index'] ?? $index) + 1,
                 markdown: (string) ($page['markdown'] ?? ''),
@@ -79,7 +74,7 @@ class OpperOcrEngine implements OcrEngine
 
         return new OcrResult(
             pages: $result !== [] ? $result : [new OcrPage(number: 1, markdown: '')],
-            model: $response->json('model') ?? $this->config['model'],
+            model: is_string($payload['model'] ?? null) ? $payload['model'] : $this->config['model'],
         );
     }
 }

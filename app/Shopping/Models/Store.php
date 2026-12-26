@@ -81,6 +81,16 @@ class Store extends Model
     }
 
     /**
+     * Receipts recorded at this store.
+     *
+     * @return HasMany<Receipt, $this>
+     */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class, 'store_id');
+    }
+
+    /**
      * Limit the query to one household's stores.
      *
      * @param  Builder<$this>  $query

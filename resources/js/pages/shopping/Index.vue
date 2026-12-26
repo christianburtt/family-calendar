@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, router, useForm, usePoll } from '@inertiajs/vue3';
+import { Head, router, useForm, usePoll } from '@inertiajs/vue3';
 import {
     Check,
     ChevronDown,
-    FolderKanban,
     Pencil,
     Plus,
     ShoppingBag,
-    Store as StoreIcon,
     Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,9 +23,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import shoppingRoutes from '@/routes/shopping';
-import catalogRoutes from '@/routes/shopping/catalog';
 import entryRoutes from '@/routes/shopping/entries';
-import storeRoutes from '@/routes/shopping/stores';
 import type {
     ShoppingCategoryOption,
     ShoppingCategoryValue,
@@ -334,20 +331,7 @@ function formatQty(qty: number, unit: string | null): string {
                 </p>
             </div>
 
-            <div class="flex items-center gap-2">
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="catalogRoutes.index()">
-                        <FolderKanban />
-                        Catalog
-                    </Link>
-                </Button>
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="storeRoutes.index()">
-                        <StoreIcon />
-                        Stores
-                    </Link>
-                </Button>
-            </div>
+            <ShoppingNav active="list" />
         </div>
 
         <form

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Medical\Images;
+namespace App\Support\Images;
 
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
 /**
- * Turns whatever a phone or a clinic sent into a JPEG the rest of the module can
- * work with.
+ * Turns whatever a phone or a scanner sent into a JPEG the rest of the
+ * application can work with.
  *
  * iPhones shoot HEIC, which browsers cannot display and the OCR service will not
  * accept. Converting needs an image tool, and which one exists depends on the
@@ -62,11 +62,10 @@ final class ImageNormaliser
     }
 
     /**
-     * Build a small thumbnail for the document list, when the file is an image
-     * at all.
+     * Build a small thumbnail for list views, when the file is an image at all.
      *
-     * A thumbnail is a convenience, never a reason to lose a scan: if the host
-     * cannot make one, the document is stored without it.
+     * A thumbnail is a convenience, never a reason to lose an upload: if the
+     * host cannot make one, the file is stored without it.
      *
      * @return array{mime_type: string, bytes: string}|null
      */
@@ -154,7 +153,7 @@ final class ImageNormaliser
         }
 
         return function (string $path, int $maxEdge, int $quality) use ($binary): ?string {
-            $target = tempnam(sys_get_temp_dir(), 'medical-image-');
+            $target = tempnam(sys_get_temp_dir(), 'app-image-');
 
             if ($target === false) {
                 return null;
@@ -193,7 +192,7 @@ final class ImageNormaliser
         }
 
         return function (string $path, int $maxEdge, int $quality): ?string {
-            $target = tempnam(sys_get_temp_dir(), 'medical-sips-');
+            $target = tempnam(sys_get_temp_dir(), 'app-sips-');
 
             if ($target === false) {
                 return null;

@@ -8,6 +8,7 @@ use App\Shopping\Http\Requests\StoreCatalogItemRequest;
 use App\Shopping\Http\Requests\UpdateCatalogItemRequest;
 use App\Shopping\Models\ShoppingItem;
 use App\Shopping\Models\Store;
+use App\Shopping\Services\ShoppingInsightsService;
 use App\Support\TextFolding;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,13 +24,14 @@ class ShoppingCatalogController extends ShoppingController
     /**
      * List the household's catalog items with optional search and filters.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, ShoppingInsightsService $insights): Response
     {
         $calendar = $this->calendar($request);
 
         $search = TextFolding::fold($request->string('q')->toString());
         $storeId = $request->integer('store') ?: null;
         $category = $request->string('category')->toString() ?: null;
+        $priceSummaries = $insights->catalogPriceSummaries($calendar);
 
         $items = ShoppingItem::query()
             ->inCalendar($calendar)
@@ -54,6 +56,7 @@ class ShoppingCatalogController extends ShoppingController
                 'default_unit' => $item->default_unit,
                 'restock_interval_days' => $item->restock_interval_days,
                 'notes' => $item->notes,
+                'price_summary' => $priceSummaries[$item->id] ?? null,
             ]);
 
         $stores = Store::query()

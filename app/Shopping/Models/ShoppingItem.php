@@ -122,6 +122,26 @@ class ShoppingItem extends Model
     }
 
     /**
+     * Get learned receipt aliases that resolve to this catalog item.
+     *
+     * @return HasMany<ItemAlias, $this>
+     */
+    public function aliases(): HasMany
+    {
+        return $this->hasMany(ItemAlias::class, 'shopping_item_id');
+    }
+
+    /**
+     * Get receipt lines mapped to this catalog item.
+     *
+     * @return HasMany<ReceiptLine, $this>
+     */
+    public function receiptLines(): HasMany
+    {
+        return $this->hasMany(ReceiptLine::class, 'shopping_item_id');
+    }
+
+    /**
      * Limit the query to one household's catalog items.
      *
      * @param  Builder<$this>  $query

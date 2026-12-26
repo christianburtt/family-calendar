@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import {
-    ListChecks,
-    Pencil,
-    Plus,
-    Search,
-    Store as StoreIcon,
-    Trash2,
-} from '@lucide/vue';
+import { Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import { ref, watch } from 'vue';
+import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import shoppingRoutes from '@/routes/shopping';
 import catalogRoutes from '@/routes/shopping/catalog';
 import entryRoutes from '@/routes/shopping/entries';
-import storeRoutes from '@/routes/shopping/stores';
+import insightsRoutes from '@/routes/shopping/insights';
 import type {
     ShoppingCatalogItem,
     ShoppingCategoryOption,
@@ -192,19 +186,8 @@ function addToList(item: ShoppingCatalogItem): void {
                 </p>
             </div>
 
-            <div class="flex items-center gap-2">
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="shoppingRoutes.index()">
-                        <ListChecks />
-                        List
-                    </Link>
-                </Button>
-                <Button variant="outline" size="sm" as-child>
-                    <Link :href="storeRoutes.index()">
-                        <StoreIcon />
-                        Stores
-                    </Link>
-                </Button>
+            <div class="flex flex-wrap items-center gap-2">
+                <ShoppingNav active="catalog" />
                 <Button size="sm" @click="openCreate">
                     <Plus />
                     Add item
@@ -297,6 +280,25 @@ function addToList(item: ShoppingCatalogItem): void {
                         >
                             · Every {{ item.restock_interval_days }}d
                         </span>
+                        <Link
+                            v-if="item.price_summary"
+                            :href="
+                                insightsRoutes.index({
+                                    query: { item: item.id },
+                                })
+                            "
+                            class="inline-flex items-center gap-1 rounded-full border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                        >
+                            <span>
+                                {{ item.price_summary.last_price.toFixed(2) }}
+                                {{ item.price_summary.currency }}
+                            </span>
+                            <span v-if="item.price_summary.best_store_name">
+                                · Best:
+                                {{ item.price_summary.best_price.toFixed(2) }} @
+                                {{ item.price_summary.best_store_name }}
+                            </span>
+                        </Link>
                     </div>
                     <p v-if="item.notes" class="text-xs text-muted-foreground">
                         {{ item.notes }}

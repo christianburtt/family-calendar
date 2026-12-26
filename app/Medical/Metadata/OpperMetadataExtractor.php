@@ -3,8 +3,8 @@
 namespace App\Medical\Metadata;
 
 use App\Medical\Enums\DocumentCategory;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use App\Support\Opper\OpperClient;
+use RuntimeException;
 
 /**
  * Reads the OCR text with a small, cheap model and asks for a fixed shape back.
@@ -32,60 +32,31 @@ class OpperMetadataExtractor implements MetadataExtractor
             return null;
         }
 
-        $response = Http::withToken((string) $this->config['api_key'])
-            ->timeout($this->config['timeout'])
-            ->acceptJson()
-            ->post(rtrim($this->config['base_url'], '/').'/compat/chat/completions', [
-                'model' => $this->config['model'],
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => $this->instructions(),
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => mb_substr($markdown, 0, 12_000),
-                    ],
-                ],
-                'response_format' => [
-                    'type' => 'json_schema',
-                    'json_schema' => [
-                        'name' => 'medical_document',
-                        'schema' => $this->schema(),
-                    ],
-                ],
-            ]);
-
-        if ($response->failed()) {
-            Log::warning('Medical metadata extraction failed.', [
-                'status' => $response->status(),
-                'body' => mb_substr($response->body(), 0, 500),
-            ]);
-
+        try {
+            $decoded = OpperClient::fromConfig($this->config)->chatJsonSchema(
+                systemPrompt: $this->instructions(),
+                userContent: mb_substr($markdown, 0, 12_000),
+                schemaName: 'medical_document',
+                schema: $this->schema(),
+            );
+        } catch (RuntimeException) {
             return null;
         }
 
-        $content = $response->json('choices.0.message.content');
-
-        if (! is_string($content)) {
+        if ($decoded === null) {
             return null;
         }
 
-        return $this->parse($content);
+        return $this->map($decoded);
     }
 
     /**
      * Turn the model's JSON into a suggestion, guarding every field.
+     *
+     * @param  array<string, mixed>  $decoded
      */
-    private function parse(string $content): ?DocumentMetadata
+    private function map(array $decoded): DocumentMetadata
     {
-        /** @var mixed $decoded */
-        $decoded = json_decode($content, true);
-
-        if (! is_array($decoded)) {
-            return null;
-        }
-
         $category = $decoded['category'] ?? null;
         $date = $decoded['document_date'] ?? null;
 
