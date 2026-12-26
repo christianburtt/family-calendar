@@ -37,6 +37,11 @@ class Calendar extends Model
     public const string MODULE_MEDICAL = 'medical';
 
     /**
+     * The household shopping module.
+     */
+    public const string MODULE_SHOPPING = 'shopping';
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { calendar as calendarRoute } from '@/routes';
 import { update as updateCalendar } from '@/routes/calendars';
 import { update as rotateJoinCode } from '@/routes/calendars/join-code';
+import { update as updateShoppingModule } from '@/routes/calendars/modules/shopping';
 import {
     approve,
     destroy as removeMembership,
@@ -25,6 +26,7 @@ type Props = {
         can_manage: boolean;
         is_owner: boolean;
         medical_enabled: boolean;
+        shopping_enabled: boolean;
     };
     members: CalendarMemberRecord[];
     pending: CalendarMemberRecord[];
@@ -109,6 +111,14 @@ function toggleMedical(): void {
     router.patch(
         `/calendars/${props.calendar.id}/modules`,
         { enabled: !props.calendar.medical_enabled },
+        { preserveScroll: true },
+    );
+}
+
+function toggleShopping(): void {
+    router.patch(
+        updateShoppingModule(props.calendar.id).url,
+        { enabled: !props.calendar.shopping_enabled },
         { preserveScroll: true },
     );
 }
@@ -341,6 +351,23 @@ async function copy(value: string, key: string): Promise<void> {
             </div>
             <Button variant="outline" @click="toggleMedical">
                 {{ calendar.medical_enabled ? 'Turn off' : 'Turn on' }}
+            </Button>
+        </section>
+
+        <section
+            v-if="calendar.can_manage"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4"
+            data-test="shopping-module-toggle"
+        >
+            <div class="space-y-1">
+                <h2 class="text-sm font-medium">Shopping list</h2>
+                <p class="text-xs text-muted-foreground">
+                    A shared household shopping list, preferred stores, and item
+                    catalog for everyone on this calendar.
+                </p>
+            </div>
+            <Button variant="outline" @click="toggleShopping">
+                {{ calendar.shopping_enabled ? 'Turn off' : 'Turn on' }}
             </Button>
         </section>
 

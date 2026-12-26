@@ -30,6 +30,7 @@ class CalendarMembersController extends Controller
                 'can_manage' => $calendar->isManagedBy($user),
                 'is_owner' => $calendar->owner_id === $user->id,
                 'medical_enabled' => $calendar->hasModule(Calendar::MODULE_MEDICAL),
+                'shopping_enabled' => $calendar->hasModule(Calendar::MODULE_SHOPPING),
             ],
             'members' => $this->memberships($calendar, CalendarUser::STATUS_ACTIVE),
             'pending' => $this->memberships($calendar, CalendarUser::STATUS_PENDING),
