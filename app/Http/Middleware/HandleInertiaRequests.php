@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'modules' => [
                 'medical' => $request->user()?->currentCalendar()?->hasModule(Calendar::MODULE_MEDICAL) ?? false,
+                'shopping' => $request->user()?->currentCalendar()?->hasModule(Calendar::MODULE_SHOPPING) ?? false,
             ],
         ];
     }

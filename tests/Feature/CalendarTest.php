@@ -173,6 +173,8 @@ test('a stale current calendar falls back to one the viewer is still on', functi
 });
 
 test('the viewer can switch between the calendars they belong to', function () {
+    $this->travelTo('2026-11-03');
+
     $viewer = User::factory()->create();
     calendarFor($viewer);
 
