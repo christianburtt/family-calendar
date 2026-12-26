@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "laravel-boost": {
+      "command": "/Users/cburtt/Library/Application Support/io.yerd.Yerd/php/php-8.4/bin/php",
+      "args": [
+        "/Users/cburtt/Yerd/family-calendar/artisan",
+        "boost:mcp"
+      ]
+    }
+  }
+}
