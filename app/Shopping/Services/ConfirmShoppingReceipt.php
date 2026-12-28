@@ -77,6 +77,8 @@ final class ConfirmShoppingReceipt
 
                     $locked->forceFill($attributes)->save();
 
+                    $this->clearSnoozedItems($locked, $savedLines);
+
                     if ($wasConfirmed) {
                         return 0;
                     }
@@ -403,5 +405,33 @@ final class ConfirmShoppingReceipt
         }
 
         return $checkedCount;
+    }
+
+    /**
+     * Clear snooze timestamps on catalog items purchased on this receipt.
+     *
+     * @param  list<array{shopping_item_id: int|null, raw_name: string, normalized_name: string|null, is_ignored: bool}>  $savedLines
+     */
+    private function clearSnoozedItems(Receipt $receipt, array $savedLines): void
+    {
+        $itemIds = [];
+
+        foreach ($savedLines as $line) {
+            if (! $line['is_ignored'] && $line['shopping_item_id'] !== null) {
+                $itemIds[] = $line['shopping_item_id'];
+            }
+        }
+
+        $itemIds = array_values(array_unique($itemIds));
+
+        if ($itemIds === []) {
+            return;
+        }
+
+        ShoppingItem::query()
+            ->inCalendar($receipt->calendar_id)
+            ->whereNotNull('snoozed_until')
+            ->whereIn('id', $itemIds)
+            ->update(['snoozed_until' => null]);
     }
 }

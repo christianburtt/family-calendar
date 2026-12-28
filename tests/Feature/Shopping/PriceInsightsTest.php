@@ -285,12 +285,14 @@ test('catalog price summaries return last price, best price, best store name, an
         ->and($summaries[$milk->id])->toBe([
             'last_price' => 6.8,
             'best_price' => 5.99,
+            'best_store_id' => $lidl->id,
             'best_store_name' => 'Lidl',
             'currency' => 'RON',
         ])
         ->and($summaries[$bread->id])->toBe([
             'last_price' => 4.5,
             'best_price' => 4.5,
+            'best_store_id' => $mega->id,
             'best_store_name' => 'Mega Image',
             'currency' => 'RON',
         ]);
@@ -401,6 +403,7 @@ test('best and last price derive per-unit price from line_total divided by quant
         ->and($summaries[$item->id])->toBe([
             'last_price' => 4.0,
             'best_price' => 4.0,
+            'best_store_id' => $lidl->id,
             'best_store_name' => 'Lidl',
             'currency' => 'RON',
         ]);
@@ -737,18 +740,21 @@ test('catalog price summaries exclude ignored, non-confirmed, unpriced, and cros
         ->and($summaries[$milk->id])->toBe([
             'last_price' => 9.0,
             'best_price' => 9.0,
+            'best_store_id' => $kaufland->id,
             'best_store_name' => 'Kaufland',
             'currency' => 'EUR',
         ])
         ->and($summaries[$bread->id])->toBe([
             'last_price' => 4.5,
             'best_price' => 4.5,
+            'best_store_id' => $lidl->id,
             'best_store_name' => 'Lidl',
             'currency' => 'RON',
         ])
         ->and($summaries[$coffee->id])->toBe([
             'last_price' => 12.5,
             'best_price' => 12.5,
+            'best_store_id' => $lidl->id,
             'best_store_name' => 'Lidl',
             'currency' => 'RON',
         ]);

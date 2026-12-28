@@ -8,6 +8,7 @@ use App\Shopping\Models\ShoppingItem;
 use App\Shopping\Models\ShoppingListEntry;
 use App\Shopping\Models\Store;
 use App\Shopping\Ocr\ReceiptOcrManager;
+use App\Shopping\Planner\TripPlannerManager;
 use App\Shopping\Policies\ReceiptPolicy;
 use App\Shopping\Policies\ShoppingItemPolicy;
 use App\Shopping\Policies\ShoppingListEntryPolicy;
@@ -15,6 +16,7 @@ use App\Shopping\Policies\StorePolicy;
 use App\Shopping\Services\ConfirmShoppingReceipt;
 use App\Shopping\Services\ReceiptItemMatcher;
 use App\Shopping\Services\ReceiptStorage;
+use App\Shopping\Services\ReplenishmentCadenceService;
 use App\Shopping\Services\ShoppingInsightsService;
 use App\Support\Images\ImageNormaliser;
 use Illuminate\Support\Facades\Gate;
@@ -39,6 +41,8 @@ class ShoppingServiceProvider extends ServiceProvider
         $this->app->singleton(ReceiptItemMatcher::class);
         $this->app->singleton(ConfirmShoppingReceipt::class);
         $this->app->singleton(ShoppingInsightsService::class);
+        $this->app->singleton(ReplenishmentCadenceService::class);
+        $this->app->singleton(TripPlannerManager::class, fn ($app): TripPlannerManager => new TripPlannerManager($app));
     }
 
     /**

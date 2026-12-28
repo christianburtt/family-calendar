@@ -9,8 +9,12 @@ use App\Shopping\Http\Requests\UpdateListEntryRequest;
 use App\Shopping\Models\ShoppingItem;
 use App\Shopping\Models\ShoppingListEntry;
 use App\Shopping\Models\Store;
+use App\Shopping\Services\CadenceSuggestion;
+use App\Shopping\Services\ReplenishmentCadenceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,7 +27,7 @@ class ShoppingListController extends ShoppingController
     /**
      * Show the active and recently checked shopping list entries.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, ReplenishmentCadenceService $cadence): Response
     {
         $calendar = $this->calendar($request);
 
@@ -86,6 +90,10 @@ class ShoppingListController extends ShoppingController
             'entries' => $entries,
             'stores' => $stores,
             'catalogItems' => $catalogItems,
+            'suggestions' => array_map(
+                fn (CadenceSuggestion $suggestion): array => $suggestion->toArray(),
+                $cadence->dueSuggestions($calendar),
+            ),
             'categories' => array_map(
                 fn (ShoppingCategory $cat): array => ['value' => $cat->value, 'label' => $cat->label()],
                 ShoppingCategory::cases(),
@@ -131,18 +139,39 @@ class ShoppingListController extends ShoppingController
             ]);
         }
 
-        ShoppingListEntry::create([
-            'calendar_id' => $calendar->id,
-            'shopping_item_id' => $catalogItem?->id,
-            'store_id' => $storeId,
-            'name' => $name,
-            'category' => $category,
-            'quantity' => $quantity,
-            'unit' => $unit,
-            'notes' => $validated['notes'] ?? null,
-            'is_checked' => false,
-            'added_by_id' => $request->user()->id,
-        ]);
+        $createEntry = static function () use ($calendar, $catalogItem, $storeId, $name, $category, $quantity, $unit, $validated, $request): void {
+            ShoppingListEntry::create([
+                'calendar_id' => $calendar->id,
+                'shopping_item_id' => $catalogItem?->id,
+                'store_id' => $storeId,
+                'name' => $name,
+                'category' => $category,
+                'quantity' => $quantity,
+                'unit' => $unit,
+                'notes' => $validated['notes'] ?? null,
+                'is_checked' => false,
+                'added_by_id' => $request->user()->id,
+            ]);
+        };
+
+        if ($catalogItem !== null) {
+            Cache::lock('shopping:calendar:'.$calendar->id.':list', 10)
+                ->block(5, static function () use ($calendar, $catalogItem, $createEntry): void {
+                    DB::transaction(static function () use ($calendar, $catalogItem, $createEntry): void {
+                        $alreadyExists = ShoppingListEntry::query()
+                            ->inCalendar($calendar)
+                            ->where('shopping_item_id', $catalogItem->id)
+                            ->where('is_checked', false)
+                            ->exists();
+
+                        if (! $alreadyExists) {
+                            $createEntry();
+                        }
+                    });
+                });
+        } else {
+            $createEntry();
+        }
 
         return back();
     }

@@ -36,6 +36,53 @@ export interface ShoppingPriceSummary {
     currency: string;
 }
 
+export interface ShoppingCadenceSuggestion {
+    shopping_item_id: number;
+    name: string;
+    category: ShoppingCategoryValue;
+    category_label: string;
+    preferred_store_id: number | null;
+    preferred_store_name: string | null;
+    preferred_store_color: string | null;
+    recommended_store_id: number | null;
+    recommended_store_name: string | null;
+    recommended_store_color: string | null;
+    default_quantity: number | null;
+    default_unit: string | null;
+    interval_days: number;
+    interval_source: 'manual' | 'learned';
+    confidence: 'manual' | 'low' | 'medium' | 'high';
+    purchase_count: number;
+    last_purchased_at: string | null;
+    days_since_purchase: number | null;
+    next_due_at: string | null;
+    days_until_due: number | null;
+    urgency: 'overdue' | 'due_soon' | 'ok';
+    reason: string;
+    best_price: number | null;
+    best_price_store_id: number | null;
+    best_price_store_name: string | null;
+    currency: string | null;
+    is_snoozed: boolean;
+    snoozed_until: string | null;
+    already_on_list: boolean;
+}
+
+export interface ShoppingPlannedRunItem {
+    shopping_item_id: number;
+    name: string;
+    note: string | null;
+}
+
+export interface ShoppingPlannedStoreRun {
+    store_id: number | null;
+    store_name: string;
+    store_color: string | null;
+    reason: string;
+    suggested_day: string;
+    items: ShoppingPlannedRunItem[];
+}
+
 export interface ShoppingCatalogItem {
     id: number;
     name: string;
@@ -48,6 +95,7 @@ export interface ShoppingCatalogItem {
     restock_interval_days: number | null;
     notes: string | null;
     price_summary?: ShoppingPriceSummary | null;
+    cadence_summary?: ShoppingCadenceSuggestion | null;
 }
 
 export interface ShoppingQuickAddItem {

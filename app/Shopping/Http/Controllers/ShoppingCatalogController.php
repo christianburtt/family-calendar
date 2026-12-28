@@ -8,6 +8,7 @@ use App\Shopping\Http\Requests\StoreCatalogItemRequest;
 use App\Shopping\Http\Requests\UpdateCatalogItemRequest;
 use App\Shopping\Models\ShoppingItem;
 use App\Shopping\Models\Store;
+use App\Shopping\Services\ReplenishmentCadenceService;
 use App\Shopping\Services\ShoppingInsightsService;
 use App\Support\TextFolding;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class ShoppingCatalogController extends ShoppingController
     /**
      * List the household's catalog items with optional search and filters.
      */
-    public function index(Request $request, ShoppingInsightsService $insights): Response
+    public function index(Request $request, ShoppingInsightsService $insights, ReplenishmentCadenceService $cadence): Response
     {
         $calendar = $this->calendar($request);
 
@@ -32,6 +33,7 @@ class ShoppingCatalogController extends ShoppingController
         $storeId = $request->integer('store') ?: null;
         $category = $request->string('category')->toString() ?: null;
         $priceSummaries = $insights->catalogPriceSummaries($calendar);
+        $cadences = $cadence->cadenceForCatalog($calendar);
 
         $items = ShoppingItem::query()
             ->inCalendar($calendar)
@@ -57,6 +59,7 @@ class ShoppingCatalogController extends ShoppingController
                 'restock_interval_days' => $item->restock_interval_days,
                 'notes' => $item->notes,
                 'price_summary' => $priceSummaries[$item->id] ?? null,
+                'cadence_summary' => isset($cadences[$item->id]) ? $cadences[$item->id]->toArray() : null,
             ]);
 
         $stores = Store::query()
