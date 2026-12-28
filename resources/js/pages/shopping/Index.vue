@@ -9,7 +9,7 @@ import {
     Trash2,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -319,21 +319,11 @@ function formatQty(qty: number, unit: string | null): string {
 <template>
     <Head title="Shopping List" />
 
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-semibold tracking-tight">
-                    Shopping List
-                </h1>
-                <p class="text-sm text-muted-foreground">
-                    {{ activeEntries.length }} active
-                    {{ activeEntries.length === 1 ? 'item' : 'items' }}
-                </p>
-            </div>
-
-            <ShoppingNav active="list" />
-        </div>
-
+    <ShoppingPageLayout
+        active="list"
+        title="Shopping List"
+        :description="`${activeEntries.length} active ${activeEntries.length === 1 ? 'item' : 'items'}`"
+    >
         <form
             class="relative flex flex-col gap-2 rounded-lg border bg-card p-3"
             @submit.prevent="submitQuickAdd"
@@ -740,5 +730,5 @@ function formatQty(qty: number, unit: string | null): string {
                 </form>
             </DialogContent>
         </Dialog>
-    </div>
+    </ShoppingPageLayout>
 </template>

@@ -10,7 +10,7 @@ import {
     Upload,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -225,19 +225,11 @@ function formatDate(dateString: string | null): string {
 <template>
     <Head title="Shopping Receipts" />
 
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-semibold tracking-tight">Receipts</h1>
-                <p class="text-sm text-muted-foreground">
-                    Snap or upload supermarket receipts to match items, check
-                    off your list, and track prices.
-                </p>
-            </div>
-
-            <ShoppingNav active="receipts" />
-        </div>
-
+    <ShoppingPageLayout
+        active="receipts"
+        title="Receipts"
+        description="Snap or upload supermarket receipts to match items, check off your list, and track prices."
+    >
         <Card>
             <CardHeader class="pb-3">
                 <CardTitle class="text-base">Scan Receipt</CardTitle>
@@ -451,5 +443,5 @@ function formatDate(dateString: string | null): string {
                 </div>
             </Link>
         </div>
-    </div>
+    </ShoppingPageLayout>
 </template>
