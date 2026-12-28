@@ -95,4 +95,48 @@ return [
         'timeout' => (int) env('SHOPPING_EXTRACTOR_TIMEOUT', 60),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Replenishment Cadence
+    |--------------------------------------------------------------------------
+    |
+    | Controls how purchase history is turned into "running low / due soon"
+    | suggestions and the default snooze duration when a shopper dismisses one.
+    |
+    */
+
+    'replenishment' => [
+        'min_purchases' => 2,
+
+        'min_lead_days' => 2,
+
+        'max_lead_days' => 5,
+
+        'lead_ratio' => 0.2,
+
+        'default_snooze_days' => 7,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Trip Planner
+    |--------------------------------------------------------------------------
+    |
+    | Driver-based store-run planner so local development and Pest tests work
+    | with zero API keys ("null" -> rule-based) while production can use Opper.
+    |
+    */
+
+    'planner' => [
+        'driver' => env('SHOPPING_PLANNER_DRIVER', 'null'),
+
+        'base_url' => env('SHOPPING_PLANNER_BASE_URL', env('MEDICAL_OCR_BASE_URL', 'https://api.opper.ai')),
+
+        'api_key' => env('SHOPPING_PLANNER_API_KEY', env('OPPER_API_KEY')),
+
+        'model' => env('SHOPPING_PLANNER_MODEL', env('MEDICAL_METADATA_MODEL', 'deepseek-v4.1-flash')),
+
+        'timeout' => (int) env('SHOPPING_PLANNER_TIMEOUT', 60),
+    ],
+
 ];

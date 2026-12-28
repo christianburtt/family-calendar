@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $default_quantity
  * @property string|null $default_unit
  * @property int|null $restock_interval_days
+ * @property Carbon|null $snoozed_until
  * @property string|null $notes
  * @property string $search_text
  * @property int|null $created_by_id
@@ -43,6 +44,7 @@ use Illuminate\Support\Carbon;
     'default_quantity',
     'default_unit',
     'restock_interval_days',
+    'snoozed_until',
     'notes',
     'created_by_id',
 ])]
@@ -78,6 +80,7 @@ class ShoppingItem extends Model
             'category' => ShoppingCategory::class,
             'default_quantity' => 'decimal:2',
             'restock_interval_days' => 'integer',
+            'snoozed_until' => 'datetime',
         ];
     }
 
@@ -139,6 +142,15 @@ class ShoppingItem extends Model
     public function receiptLines(): HasMany
     {
         return $this->hasMany(ReceiptLine::class, 'shopping_item_id');
+    }
+
+    /**
+     * Determine whether replenishment suggestions for this item are currently snoozed.
+     */
+    public function isSnoozed(?Carbon $now = null): bool
+    {
+        return $this->snoozed_until !== null
+            && $this->snoozed_until->isAfter($now ?? Carbon::now());
     }
 
     /**

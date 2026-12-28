@@ -8,7 +8,8 @@ import {
     ShoppingBag,
     Trash2,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
+import ReplenishmentPanel from '@/components/shopping/ReplenishmentPanel.vue';
 import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import { Label } from '@/components/ui/label';
 import shoppingRoutes from '@/routes/shopping';
 import entryRoutes from '@/routes/shopping/entries';
 import type {
+    ShoppingCadenceSuggestion,
     ShoppingCategoryOption,
     ShoppingCategoryValue,
     ShoppingListEntryRecord,
@@ -37,6 +39,7 @@ type Props = {
     entries: ShoppingListEntryRecord[];
     stores: ShoppingStoreRecord[];
     catalogItems: ShoppingQuickAddItem[];
+    suggestions: ShoppingCadenceSuggestion[];
     categories: ShoppingCategoryOption[];
 };
 
@@ -49,7 +52,7 @@ defineOptions({
 });
 
 usePoll(20_000, {
-    only: ['calendarId', 'entries', 'stores', 'catalogItems'],
+    only: ['calendarId', 'entries', 'stores', 'catalogItems', 'suggestions'],
 });
 
 const groupBy = ref<'store' | 'category'>('store');
@@ -64,6 +67,13 @@ const quickUnitEdited = ref(false);
 const quickStoreId = ref<string>('');
 const saveToCatalog = ref(false);
 const showSuggestions = ref(false);
+const draftCalendarId = ref<number>(props.calendarId);
+const draftClearedNotice = ref<string | null>(null);
+
+function touchQuickAddDraft(): void {
+    draftCalendarId.value = props.calendarId;
+    draftClearedNotice.value = null;
+}
 
 function foldText(value: string): string {
     return value
@@ -98,6 +108,20 @@ function resetQuickAdd(): void {
     showSuggestions.value = false;
 }
 
+watch(
+    () => props.calendarId,
+    (nextCalendarId) => {
+        const hadDraft = quickName.value.trim() !== '';
+        resetQuickAdd();
+        quickStoreId.value = '';
+        editingEntry.value = null;
+        draftCalendarId.value = nextCalendarId;
+        draftClearedNotice.value = hadDraft
+            ? 'Household changed — quick-add draft was cleared.'
+            : null;
+    },
+);
+
 function addFromCatalog(item: ShoppingQuickAddItem): void {
     const payload: {
         calendar_id: number;
@@ -106,7 +130,7 @@ function addFromCatalog(item: ShoppingQuickAddItem): void {
         quantity?: number;
         unit?: string | null;
     } = {
-        calendar_id: props.calendarId,
+        calendar_id: draftCalendarId.value,
         shopping_item_id: item.id,
         store_id:
             quickStoreId.value !== ''
@@ -143,7 +167,7 @@ function submitQuickAdd(): void {
     router.post(
         entryRoutes.store().url,
         {
-            calendar_id: props.calendarId,
+            calendar_id: draftCalendarId.value,
             name: trimmed,
             quantity:
                 Number.isFinite(parsedQty) && parsedQty > 0 ? parsedQty : 1,
@@ -335,8 +359,14 @@ function formatQty(qty: number, unit: string | null): string {
                         type="text"
                         placeholder="Add item (e.g. Lapte, Ouă, Pâine)..."
                         autocomplete="off"
-                        @focus="showSuggestions = true"
-                        @input="showSuggestions = true"
+                        @focus="
+                            showSuggestions = true;
+                            touchQuickAddDraft();
+                        "
+                        @input="
+                            showSuggestions = true;
+                            touchQuickAddDraft();
+                        "
                     />
                     <div
                         v-if="showSuggestions && suggestions.length > 0"
@@ -369,7 +399,10 @@ function formatQty(qty: number, unit: string | null): string {
                     min="0.01"
                     class="w-20"
                     aria-label="Quantity"
-                    @input="quickQtyEdited = true"
+                    @input="
+                        quickQtyEdited = true;
+                        touchQuickAddDraft();
+                    "
                 />
                 <Input
                     v-model="quickUnit"
@@ -377,12 +410,16 @@ function formatQty(qty: number, unit: string | null): string {
                     placeholder="unit"
                     class="w-24"
                     aria-label="Unit"
-                    @input="quickUnitEdited = true"
+                    @input="
+                        quickUnitEdited = true;
+                        touchQuickAddDraft();
+                    "
                 />
                 <select
                     v-model="quickStoreId"
                     class="h-9 rounded-md border border-input bg-background px-2.5 text-sm"
                     aria-label="Store"
+                    @change="touchQuickAddDraft()"
                 >
                     <option value="">Any store</option>
                     <option
@@ -407,10 +444,22 @@ function formatQty(qty: number, unit: string | null): string {
                     v-model="saveToCatalog"
                     type="checkbox"
                     class="size-3.5 rounded border-input"
+                    @change="touchQuickAddDraft()"
                 />
                 Save "{{ quickName.trim() }}" to household catalog
             </label>
+            <p
+                v-if="draftClearedNotice"
+                class="text-xs text-amber-600 dark:text-amber-400"
+            >
+                {{ draftClearedNotice }}
+            </p>
         </form>
+
+        <ReplenishmentPanel
+            :calendar-id="calendarId"
+            :suggestions="props.suggestions"
+        />
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">

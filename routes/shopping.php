@@ -6,6 +6,7 @@ use App\Shopping\Http\Controllers\ShoppingListController;
 use App\Shopping\Http\Controllers\ShoppingModuleController;
 use App\Shopping\Http\Controllers\ShoppingReceiptController;
 use App\Shopping\Http\Controllers\ShoppingStoreController;
+use App\Shopping\Http\Controllers\ShoppingSuggestionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -48,6 +49,11 @@ Route::middleware(['auth', 'verified', 'shopping.enabled'])->group(function (): 
 
     Route::get('shopping/insights', [ShoppingInsightsController::class, 'index'])->name('shopping.insights.index');
     Route::get('shopping/insights/items/{item}', [ShoppingInsightsController::class, 'itemHistory'])->name('shopping.insights.items.show');
+
+    Route::post('shopping/suggestions/{item}/accept', [ShoppingSuggestionController::class, 'accept'])->name('shopping.suggestions.accept');
+    Route::post('shopping/suggestions/accept-bulk', [ShoppingSuggestionController::class, 'acceptBulk'])->name('shopping.suggestions.accept-bulk');
+    Route::post('shopping/suggestions/{item}/snooze', [ShoppingSuggestionController::class, 'snooze'])->name('shopping.suggestions.snooze');
+    Route::post('shopping/suggestions/plan-trips', [ShoppingSuggestionController::class, 'planTrips'])->name('shopping.suggestions.plan-trips');
 });
 
 /*

@@ -227,12 +227,13 @@ class ShoppingInsightsService
     }
 
     /**
-     * Build a map keyed by `shopping_item_id` with last/best price and best
-     * store name for Catalog price badges.
+     * Build a map keyed by `shopping_item_id` with last/best price, best store
+     * id/name, and currency for Catalog price badges and cadence enrichment.
      *
      * @return array<int, array{
      *     last_price: float,
      *     best_price: float,
+     *     best_store_id: int|null,
      *     best_store_name: string|null,
      *     currency: string
      * }>
@@ -268,6 +269,7 @@ class ShoppingInsightsService
                     'price' => $comparablePrice,
                     'currency' => strtoupper($receipt->currency ?: (string) config('shopping.default_currency', 'RON')),
                     'date' => ($receipt->purchased_at ?? $receipt->confirmed_at)?->format('Y-m-d'),
+                    'store_id' => $receipt->store_id,
                     'store_name' => $receipt->store->name ?? ($receipt->store_name_raw ?: null),
                     'store_color' => null,
                     'unit' => $line->unit,
@@ -288,6 +290,7 @@ class ShoppingInsightsService
             $summaries[(int) $itemId] = [
                 'last_price' => $last['price'],
                 'best_price' => $best['price'],
+                'best_store_id' => $best['store_id'] ?? null,
                 'best_store_name' => $best['store_name'],
                 'currency' => $last['currency'],
             ];
@@ -336,8 +339,8 @@ class ShoppingInsightsService
     /**
      * Pick the lowest price entry in the target currency (preferring most recent on ties).
      *
-     * @param  list<array{price: float, currency: string, date: string|null, store_name: string|null, store_color: string|null, unit: string|null}>  $entries
-     * @return array{price: float, currency: string, date: string|null, store_name: string|null, store_color: string|null, unit: string|null}|null
+     * @param  list<array{price: float, currency: string, date: string|null, store_id?: int|null, store_name: string|null, store_color: string|null, unit: string|null}>  $entries
+     * @return array{price: float, currency: string, date: string|null, store_id?: int|null, store_name: string|null, store_color: string|null, unit: string|null}|null
      */
     private function pickBestPrice(array $entries, ?string $currency): ?array
     {

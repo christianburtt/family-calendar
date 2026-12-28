@@ -20,6 +20,7 @@ import catalogRoutes from '@/routes/shopping/catalog';
 import entryRoutes from '@/routes/shopping/entries';
 import insightsRoutes from '@/routes/shopping/insights';
 import type {
+    ShoppingCadenceSuggestion,
     ShoppingCatalogItem,
     ShoppingCategoryOption,
     ShoppingCategoryValue,
@@ -171,6 +172,57 @@ function addToList(item: ShoppingCatalogItem): void {
         { preserveScroll: true },
     );
 }
+
+function cadenceLabel(cadence: ShoppingCadenceSuggestion): string {
+    const interval =
+        cadence.interval_source === 'manual'
+            ? `Manual: ${cadence.interval_days}d`
+            : `Every ~${cadence.interval_days}d`;
+
+    if (cadence.is_snoozed) {
+        return `${interval} · Snoozed`;
+    }
+
+    if (cadence.days_until_due === 0) {
+        return `${interval} · Due today`;
+    }
+
+    if (cadence.days_until_due !== null && cadence.days_until_due < 0) {
+        return `${interval} · Overdue`;
+    }
+
+    if (cadence.urgency === 'due_soon') {
+        if (cadence.days_until_due !== null) {
+            return `${interval} · Due in ${cadence.days_until_due}d`;
+        }
+
+        return `${interval} · Due soon`;
+    }
+
+    return interval;
+}
+
+function cadenceVariant(
+    cadence: ShoppingCadenceSuggestion,
+): 'destructive' | 'secondary' | 'outline' {
+    if (cadence.is_snoozed) {
+        return 'outline';
+    }
+
+    if (cadence.days_until_due === 0) {
+        return 'secondary';
+    }
+
+    if (cadence.days_until_due !== null && cadence.days_until_due < 0) {
+        return 'destructive';
+    }
+
+    if (cadence.urgency === 'due_soon') {
+        return 'secondary';
+    }
+
+    return 'outline';
+}
 </script>
 
 <template>
@@ -268,11 +320,21 @@ function addToList(item: ShoppingCatalogItem): void {
                             {{ item.default_unit ?? '' }}
                         </span>
                         <span
-                            v-if="item.restock_interval_days !== null"
+                            v-if="
+                                !item.cadence_summary &&
+                                item.restock_interval_days !== null
+                            "
                             class="text-xs text-muted-foreground"
                         >
                             · Every {{ item.restock_interval_days }}d
                         </span>
+                        <Badge
+                            v-if="item.cadence_summary"
+                            :variant="cadenceVariant(item.cadence_summary)"
+                            class="text-xs"
+                        >
+                            {{ cadenceLabel(item.cadence_summary) }}
+                        </Badge>
                         <Link
                             v-if="item.price_summary"
                             :href="
