@@ -2,7 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -93,24 +93,17 @@ function deleteStore(store: ShoppingStoreRecord): void {
 <template>
     <Head title="Shopping Stores" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-semibold tracking-tight">Stores</h1>
-                <p class="text-sm text-muted-foreground">
-                    Organise your shopping list by the stores your household
-                    visits.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <ShoppingNav active="stores" />
-                <Button size="sm" @click="openCreate">
-                    <Plus />
-                    Add store
-                </Button>
-            </div>
-        </div>
+    <ShoppingPageLayout
+        active="stores"
+        title="Stores"
+        description="Organise your shopping list by the stores your household visits."
+    >
+        <template #actions>
+            <Button size="sm" @click="openCreate">
+                <Plus />
+                Add store
+            </Button>
+        </template>
 
         <div
             v-if="stores.length === 0"
@@ -228,5 +221,5 @@ function deleteStore(store: ShoppingStoreRecord): void {
                 </form>
             </DialogContent>
         </Dialog>
-    </div>
+    </ShoppingPageLayout>
 </template>

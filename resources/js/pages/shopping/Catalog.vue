@@ -2,7 +2,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Pencil, Plus, Search, Trash2 } from '@lucide/vue';
 import { ref, watch } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -176,24 +176,17 @@ function addToList(item: ShoppingCatalogItem): void {
 <template>
     <Head title="Shopping Catalog" />
 
-    <div class="mx-auto flex w-full max-w-4xl flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-semibold tracking-tight">Catalog</h1>
-                <p class="text-sm text-muted-foreground">
-                    Household staples with default store, quantity, and restock
-                    cadence.
-                </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2">
-                <ShoppingNav active="catalog" />
-                <Button size="sm" @click="openCreate">
-                    <Plus />
-                    Add item
-                </Button>
-            </div>
-        </div>
+    <ShoppingPageLayout
+        active="catalog"
+        title="Catalog"
+        description="Household staples with default store, quantity, and restock cadence."
+    >
+        <template #actions>
+            <Button size="sm" @click="openCreate">
+                <Plus />
+                Add item
+            </Button>
+        </template>
 
         <div class="flex flex-wrap gap-2">
             <div class="relative min-w-48 flex-1">
@@ -444,5 +437,5 @@ function addToList(item: ShoppingCatalogItem): void {
                 </form>
             </DialogContent>
         </Dialog>
-    </div>
+    </ShoppingPageLayout>
 </template>

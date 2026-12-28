@@ -2,7 +2,7 @@
 import { Head, Link, router } from '@inertiajs/vue3';
 import { Award, Clock, ExternalLink, Search, TrendingDown } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -83,21 +83,11 @@ function selectItem(itemId: number): void {
 <template>
     <Head title="Shopping Spend & Price History" />
 
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-semibold tracking-tight">
-                    Spend &amp; Price History
-                </h1>
-                <p class="text-sm text-muted-foreground">
-                    Monthly household spend by store and per-item price trends
-                    from confirmed receipts.
-                </p>
-            </div>
-
-            <ShoppingNav active="insights" />
-        </div>
-
+    <ShoppingPageLayout
+        active="insights"
+        title="Spend & Price History"
+        description="Monthly household spend by store and per-item price trends from confirmed receipts."
+    >
         <section class="flex flex-col gap-4">
             <h2 class="text-base font-semibold">Monthly Spend</h2>
 
@@ -495,5 +485,5 @@ function selectItem(itemId: number): void {
                 </Card>
             </div>
         </section>
-    </div>
+    </ShoppingPageLayout>
 </template>

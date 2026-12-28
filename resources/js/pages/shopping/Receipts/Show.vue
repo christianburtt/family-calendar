@@ -14,7 +14,7 @@ import {
     Trash2,
 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
-import ShoppingNav from '@/components/shopping/ShoppingNav.vue';
+import ShoppingPageLayout from '@/components/shopping/ShoppingPageLayout.vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -298,9 +298,9 @@ function reloadReceipt(): void {
         :title="`Receipt · ${receipt.store?.name ?? receipt.store_name_raw ?? 'Review'}`"
     />
 
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+    <ShoppingPageLayout active="receipts">
+        <template #header>
+            <div class="flex flex-wrap items-center gap-2">
                 <Button variant="ghost" size="sm" as-child>
                     <Link :href="receiptRoutes.index()">
                         <ArrowLeft />
@@ -318,20 +318,19 @@ function reloadReceipt(): void {
                     Confirmed
                 </Badge>
             </div>
+        </template>
 
-            <div class="flex flex-wrap items-center gap-2">
-                <ShoppingNav active="receipts" />
-                <Button
-                    variant="outline"
-                    size="sm"
-                    class="text-destructive hover:text-destructive"
-                    @click="deleteDialogOpen = true"
-                >
-                    <Trash2 />
-                    Delete
-                </Button>
-            </div>
-        </div>
+        <template #actions>
+            <Button
+                variant="outline"
+                size="sm"
+                class="text-destructive hover:text-destructive"
+                @click="deleteDialogOpen = true"
+            >
+                <Trash2 />
+                Delete
+            </Button>
+        </template>
 
         <Alert v-if="form.errors.expected_revision" variant="destructive">
             <AlertTriangle class="size-4" />
@@ -881,5 +880,5 @@ function reloadReceipt(): void {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
-    </div>
+    </ShoppingPageLayout>
 </template>
