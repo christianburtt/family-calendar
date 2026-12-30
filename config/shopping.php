@@ -92,7 +92,7 @@ return [
 
         'model' => env('SHOPPING_EXTRACTOR_MODEL', env('MEDICAL_METADATA_MODEL', 'deepseek-v4.1-flash')),
 
-        'timeout' => (int) env('SHOPPING_EXTRACTOR_TIMEOUT', 60),
+        'timeout' => (int) env('SHOPPING_EXTRACTOR_TIMEOUT', 120),
     ],
 
     /*
@@ -136,7 +136,7 @@ return [
 
         'model' => env('SHOPPING_PLANNER_MODEL', env('MEDICAL_METADATA_MODEL', 'deepseek-v4.1-flash')),
 
-        'timeout' => (int) env('SHOPPING_PLANNER_TIMEOUT', 60),
+        'timeout' => (int) env('SHOPPING_PLANNER_TIMEOUT', 120),
     ],
 
 ];
