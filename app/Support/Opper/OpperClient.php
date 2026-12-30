@@ -121,6 +121,7 @@ final class OpperClient
         }
 
         $content = $response->json('choices.0.message.content');
+        $finishReason = $response->json('choices.0.finish_reason');
 
         if (! is_string($content)) {
             Log::warning('Opper chat completion returned no string content.', [
@@ -129,6 +130,18 @@ final class OpperClient
             ]);
 
             return null;
+        }
+
+        if ($finishReason === 'length' || $content === '') {
+            Log::warning('Opper chat completion truncated or empty.', [
+                'schema' => $schemaName,
+                'finish_reason' => $finishReason,
+                'model' => $model ?? $this->model,
+            ]);
+
+            if ($content === '') {
+                return null;
+            }
         }
 
         $cleaned = trim($content);

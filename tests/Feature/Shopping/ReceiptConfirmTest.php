@@ -796,7 +796,7 @@ test('shopping config defines replenishment and planner defaults', function () {
             'driver', 'base_url', 'api_key', 'model', 'timeout',
         ])
         ->and(config('shopping.planner.driver'))->toBe('null')
-        ->and(config('shopping.planner.timeout'))->toBe(60)
+        ->and(config('shopping.planner.timeout'))->toBe(120)
         ->and(config('shopping.planner.base_url'))->toBeString()->not->toBeEmpty()
         ->and(config('shopping.planner.model'))->toBeString()->not->toBeEmpty()
         ->and(array_key_exists('api_key', config('shopping.planner')))->toBeTrue();

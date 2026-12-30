@@ -926,3 +926,38 @@ test('opper receipt extractor parses markdown-fenced JSON and logs invalid JSON 
                 && ($context['content'] ?? null) === 'not valid json at all',
         ));
 });
+
+test('opper receipt extractor sends max_tokens 16384 and logs warning when finish_reason is length with empty content', function () {
+    Http::fake([
+        'https://api.opper.ai/compat/chat/completions' => Http::response([
+            'choices' => [[
+                'finish_reason' => 'length',
+                'message' => ['content' => ''],
+            ]],
+        ]),
+    ]);
+
+    Log::spy();
+
+    $extractor = new OpperReceiptExtractor([
+        'base_url' => 'https://api.opper.ai',
+        'api_key' => 'test-key',
+        'model' => 'deepseek-v4.1-flash',
+        'timeout' => 120,
+    ]);
+
+    $result = $extractor->extract("KAUFLAND\nLAPTE 5.00");
+
+    expect($result)->toBeNull();
+
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://api.opper.ai/compat/chat/completions'
+        && ($request['max_tokens'] ?? null) === 16384);
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->with('Opper chat completion truncated or empty.', Mockery::on(
+            fn (array $context): bool => ($context['schema'] ?? null) === 'shopping_receipt'
+                && ($context['finish_reason'] ?? null) === 'length'
+                && ($context['model'] ?? null) === 'deepseek-v4.1-flash',
+        ));
+});

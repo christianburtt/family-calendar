@@ -38,6 +38,7 @@ class OpperTripPlanner implements TripPlanner
                 userContent: $this->encodeInput($input->stores, $eligibleItems),
                 schemaName: 'shopping_trip_plan',
                 schema: $this->schema(),
+                extraPayload: ['max_tokens' => 4_096],
             );
         } catch (Throwable) {
             return $this->fallback->plan($input);

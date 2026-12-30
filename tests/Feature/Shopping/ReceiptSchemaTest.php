@@ -429,7 +429,7 @@ test('shopping config defines storage, upload, currency and Opper driver default
         ->and(config('shopping.ocr.driver'))->toBe('null')
         ->and(config('shopping.extractor.driver'))->toBe('null')
         ->and(config('shopping.ocr.timeout'))->toBe(120)
-        ->and(config('shopping.extractor.timeout'))->toBe(60)
+        ->and(config('shopping.extractor.timeout'))->toBe(120)
         ->and(config('shopping.ocr.base_url'))->toBeString()->not->toBeEmpty()
         ->and(config('shopping.ocr.model'))->toBeString()->not->toBeEmpty()
         ->and(config('shopping.extractor.base_url'))->toBeString()->not->toBeEmpty()

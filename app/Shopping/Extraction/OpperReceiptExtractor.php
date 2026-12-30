@@ -37,6 +37,7 @@ class OpperReceiptExtractor implements ReceiptExtractor
                 userContent: mb_substr($markdown, 0, 24_000),
                 schemaName: 'shopping_receipt',
                 schema: $this->schema(),
+                extraPayload: ['max_tokens' => 16_384],
             );
         } catch (RuntimeException) {
             return null;
@@ -172,20 +173,21 @@ class OpperReceiptExtractor implements ReceiptExtractor
     private function instructions(): string
     {
         return implode("\n", [
-            'You extract structured data from supermarket receipts (primarily Romanian, e.g. Kaufland, Lidl, Mega Image, Carrefour, Auchan, Profi, Penny, or other languages).',
-            'OCR text may contain noise or abbreviations; never invent items or dates that are not present.',
-            'Return store_name as printed on the receipt header (omit legal suffixes only if obvious, or keep the brand name clearly).',
-            'Return purchased_at as YYYY-MM-DD (omit if not clearly printed).',
-            'Return currency as a 3-letter ISO code (e.g. RON, EUR, USD). Convert "LEI" to "RON"; default to "RON" when unspecified on a Romanian receipt.',
-            'Return total_amount as the final receipt total.',
-            'For each purchased item in lines:',
+            'Extract structured data from supermarket receipts (primarily Romanian: Kaufland, Lidl, Mega Image, Carrefour, Auchan, Profi, Penny, or other languages).',
+            'Output concise JSON directly without overthinking. Never invent items or dates not present in the OCR text.',
+            'Deduplicate repeated OCR blocks if the same items appear twice in the scan.',
+            'store_name: brand name from the header; fix obvious OCR typos in brand names (e.g. "KAOFLAND" -> "Kaufland") and omit legal suffixes.',
+            'purchased_at: YYYY-MM-DD (omit if unclear).',
+            'currency: 3-letter ISO code (convert "LEI" to "RON"; default "RON" for Romanian receipts).',
+            'total_amount: final receipt total.',
+            'lines:',
             '- raw_name: exact item text from the receipt.',
-            '- normalized_name: clean human-readable item name in the receipt language (e.g. "LAPTE ZUZU 3.5% 1L" -> "Lapte Zuzu 3.5% 1L").',
+            '- normalized_name: clean item name in the receipt language (e.g. "LAPTE ZUZU 3.5% 1L" -> "Lapte Zuzu 3.5% 1L").',
             '- category: one of the allowed enum values.',
-            '- quantity: numeric quantity (supports decimals like 0.850 for weighted produce); default to 1 if omitted.',
-            '- unit: short unit such as "buc", "kg", "l", "g", "ml" when visible.',
+            '- quantity: numeric (supports decimals like 0.850 for weighted produce); default 1 if omitted.',
+            '- unit: short unit ("buc", "kg", "l", "g", "ml") when visible.',
             '- unit_price and line_total: numeric amounts.',
-            '- is_ignored: true for SGR bottle deposits ("GARANTIE SGR", "SGR", "AMBALAJ SGR"), carrier bags ("SACOSA", "PUNGA"), or standalone discount/tax/subtotal lines; false for real products.',
+            '- is_ignored: true for SGR deposits ("GARANTIE SGR", "SGR", "AMBALAJ SGR"), carrier bags ("SACOSA", "PUNGA"), or standalone discount/tax/subtotal lines; false for real products.',
         ]);
     }
 
