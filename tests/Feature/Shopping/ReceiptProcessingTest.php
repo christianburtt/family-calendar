@@ -961,3 +961,44 @@ test('opper receipt extractor sends max_tokens 16384 and logs warning when finis
                 && ($context['model'] ?? null) === 'deepseek-v4.1-flash',
         ));
 });
+
+test('opper receipt extractor maps empty strings and zero total_amount to null', function () {
+    Http::fake([
+        'https://api.opper.ai/compat/chat/completions' => Http::response([
+            'choices' => [[
+                'message' => [
+                    'content' => json_encode([
+                        'store_name' => '',
+                        'purchased_at' => '',
+                        'currency' => 'RON',
+                        'total_amount' => 0,
+                        'lines' => [[
+                            'raw_name' => 'PAINE',
+                            'normalized_name' => 'Pâine',
+                            'category' => 'bakery',
+                            'quantity' => 1,
+                            'unit' => '',
+                            'unit_price' => 4.5,
+                            'line_total' => 4.5,
+                            'is_ignored' => false,
+                        ]],
+                    ]),
+                ],
+            ]],
+        ]),
+    ]);
+
+    $extracted = (new OpperReceiptExtractor([
+        'base_url' => 'https://api.opper.ai',
+        'api_key' => 'test-key',
+        'model' => 'deepseek-v4.1-flash',
+        'timeout' => 120,
+    ]))->extract('PAINE 4.50');
+
+    expect($extracted)->not->toBeNull()
+        ->and($extracted->storeName)->toBeNull()
+        ->and($extracted->purchasedAt)->toBeNull()
+        ->and($extracted->totalAmount)->toBeNull()
+        ->and($extracted->lines)->toHaveCount(1)
+        ->and($extracted->lines[0]->unit)->toBeNull();
+});
