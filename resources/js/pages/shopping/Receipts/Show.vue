@@ -322,6 +322,17 @@ function reloadReceipt(): void {
 
         <template #actions>
             <Button
+                v-if="
+                    receipt.status === 'review' || receipt.status === 'failed'
+                "
+                variant="outline"
+                size="sm"
+                @click="retryOcr"
+            >
+                <RefreshCw />
+                Re-run OCR
+            </Button>
+            <Button
                 variant="outline"
                 size="sm"
                 class="text-destructive hover:text-destructive"
@@ -849,6 +860,45 @@ function reloadReceipt(): void {
                 </div>
             </form>
         </div>
+
+        <details
+            v-if="receipt.ocr_text"
+            class="group rounded-lg border bg-card text-card-foreground"
+        >
+            <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium select-none [&::-webkit-details-marker]:hidden"
+            >
+                <span class="flex items-center gap-2">
+                    <FileText class="size-4 text-muted-foreground" />
+                    Raw OCR text
+                </span>
+                <span
+                    class="flex items-center gap-3 text-xs font-normal text-muted-foreground"
+                >
+                    <span v-if="receipt.ocr_model || receipt.extractor_model">
+                        <template v-if="receipt.ocr_model">
+                            OCR: {{ receipt.ocr_model }}
+                        </template>
+                        <template
+                            v-if="receipt.ocr_model && receipt.extractor_model"
+                        >
+                            ·
+                        </template>
+                        <template v-if="receipt.extractor_model">
+                            Extractor: {{ receipt.extractor_model }}
+                        </template>
+                    </span>
+                    <ChevronDown
+                        class="size-4 transition-transform group-open:rotate-180"
+                    />
+                </span>
+            </summary>
+            <div class="border-t px-4 py-3">
+                <pre
+                    class="max-h-96 overflow-auto rounded-md bg-muted/50 p-3 font-mono text-xs break-words whitespace-pre-wrap"
+                    >{{ receipt.ocr_text }}</pre>
+            </div>
+        </details>
 
         <Dialog
             :open="deleteDialogOpen"

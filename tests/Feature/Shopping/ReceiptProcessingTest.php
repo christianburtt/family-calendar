@@ -23,6 +23,7 @@ use App\Shopping\Services\ReceiptStorage;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\FakeReceiptExtractor;
 use Tests\Support\FakeReceiptOcrEngine;
@@ -863,4 +864,65 @@ test('process shopping receipt releases redelivered job until processing claim e
 
     expect($fakeOcr->calls)->toBe(0)
         ->and($receipt->fresh()->status)->toBe(ReceiptStatus::Processing);
+});
+
+test('opper receipt extractor parses markdown-fenced JSON and logs invalid JSON responses', function () {
+    $fencedJson = "```json\n".json_encode([
+        'store_name' => 'MEGA IMAGE',
+        'purchased_at' => '2026-12-21',
+        'currency' => 'RON',
+        'total_amount' => 14.50,
+        'lines' => [[
+            'raw_name' => 'IAURT GRECESC',
+            'normalized_name' => 'Iaurt grecesc',
+            'category' => 'dairy',
+            'quantity' => 2,
+            'unit' => 'buc',
+            'unit_price' => 7.25,
+            'line_total' => 14.50,
+            'is_ignored' => false,
+        ]],
+    ])."\n```";
+
+    Http::fake([
+        'https://api.opper.ai/compat/chat/completions' => Http::sequence()
+            ->push([
+                'choices' => [[
+                    'message' => ['content' => $fencedJson],
+                ]],
+            ])
+            ->push([
+                'choices' => [[
+                    'message' => ['content' => 'not valid json at all'],
+                ]],
+            ]),
+    ]);
+
+    Log::spy();
+
+    $extractor = new OpperReceiptExtractor([
+        'base_url' => 'https://api.opper.ai',
+        'api_key' => 'test-key',
+        'model' => 'deepseek-v4.1-flash',
+        'timeout' => 30,
+    ]);
+
+    $parsed = $extractor->extract("MEGA IMAGE\nIAURT GRECESC 14.50");
+
+    expect($parsed)->not->toBeNull()
+        ->and($parsed->storeName)->toBe('MEGA IMAGE')
+        ->and($parsed->purchasedAt)->toBe('2026-12-21')
+        ->and($parsed->lines)->toHaveCount(1)
+        ->and($parsed->lines[0]->rawName)->toBe('IAURT GRECESC');
+
+    $invalid = $extractor->extract("MEGA IMAGE\nBROKEN");
+
+    expect($invalid)->toBeNull();
+
+    Log::shouldHaveReceived('warning')
+        ->once()
+        ->with('Opper chat completion returned invalid JSON.', Mockery::on(
+            fn (array $context): bool => ($context['schema'] ?? null) === 'shopping_receipt'
+                && ($context['content'] ?? null) === 'not valid json at all',
+        ));
 });

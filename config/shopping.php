@@ -62,7 +62,7 @@ return [
     */
 
     'ocr' => [
-        'driver' => env('SHOPPING_OCR_DRIVER', 'null'),
+        'driver' => env('SHOPPING_OCR_DRIVER', env('MEDICAL_OCR_DRIVER', 'null')),
 
         'base_url' => env('SHOPPING_OCR_BASE_URL', env('MEDICAL_OCR_BASE_URL', 'https://api.opper.ai')),
 
@@ -84,7 +84,7 @@ return [
     */
 
     'extractor' => [
-        'driver' => env('SHOPPING_EXTRACTOR_DRIVER', 'null'),
+        'driver' => env('SHOPPING_EXTRACTOR_DRIVER', env('MEDICAL_OCR_DRIVER', 'null')),
 
         'base_url' => env('SHOPPING_EXTRACTOR_BASE_URL', env('MEDICAL_OCR_BASE_URL', 'https://api.opper.ai')),
 

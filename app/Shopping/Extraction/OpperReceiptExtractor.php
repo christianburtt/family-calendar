@@ -199,22 +199,22 @@ class OpperReceiptExtractor implements ReceiptExtractor
         return [
             'type' => 'object',
             'properties' => [
-                'store_name' => ['type' => ['string', 'null'], 'maxLength' => 120],
-                'purchased_at' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD'],
+                'store_name' => ['type' => 'string', 'maxLength' => 120],
+                'purchased_at' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
                 'currency' => ['type' => 'string', 'minLength' => 3, 'maxLength' => 3],
-                'total_amount' => ['type' => ['number', 'null']],
+                'total_amount' => ['type' => 'number'],
                 'lines' => [
                     'type' => 'array',
                     'items' => [
                         'type' => 'object',
                         'properties' => [
                             'raw_name' => ['type' => 'string', 'maxLength' => 255],
-                            'normalized_name' => ['type' => ['string', 'null'], 'maxLength' => 255],
+                            'normalized_name' => ['type' => 'string', 'maxLength' => 255],
                             'category' => ['type' => 'string', 'enum' => ShoppingCategory::values()],
                             'quantity' => ['type' => 'number'],
-                            'unit' => ['type' => ['string', 'null'], 'maxLength' => 32],
-                            'unit_price' => ['type' => ['number', 'null']],
-                            'line_total' => ['type' => ['number', 'null']],
+                            'unit' => ['type' => 'string', 'maxLength' => 32],
+                            'unit_price' => ['type' => 'number'],
+                            'line_total' => ['type' => 'number'],
                             'is_ignored' => ['type' => 'boolean'],
                         ],
                         'required' => ['raw_name', 'category', 'quantity', 'is_ignored'],
