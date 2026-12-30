@@ -42,6 +42,8 @@ pest()->beforeEach(function () {
         'medical.disk' => null,
         'medical.ocr.driver' => 'null',
         'medical.metadata.enabled' => false,
+        'shopping.ocr.driver' => 'null',
+        'shopping.extractor.driver' => 'null',
     ]);
 
     Storage::fake('local');

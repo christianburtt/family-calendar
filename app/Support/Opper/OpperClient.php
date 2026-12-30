@@ -123,13 +123,43 @@ final class OpperClient
         $content = $response->json('choices.0.message.content');
 
         if (! is_string($content)) {
+            Log::warning('Opper chat completion returned no string content.', [
+                'schema' => $schemaName,
+                'content_type' => get_debug_type($content),
+            ]);
+
             return null;
         }
 
-        /** @var mixed $decoded */
-        $decoded = json_decode($content, true);
+        $cleaned = trim($content);
 
-        return is_array($decoded) ? $decoded : null;
+        if (preg_match('/^```(?:json)?\s*([\s\S]*?)\s*```$/i', $cleaned, $matches) === 1) {
+            $cleaned = trim($matches[1]);
+        }
+
+        /** @var mixed $decoded */
+        $decoded = json_decode($cleaned, true);
+
+        if (! is_array($decoded)) {
+            $start = strpos($cleaned, '{');
+            $end = strrpos($cleaned, '}');
+
+            if ($start !== false && $end !== false && $end > $start) {
+                /** @var mixed $decoded */
+                $decoded = json_decode(substr($cleaned, $start, $end - $start + 1), true);
+            }
+        }
+
+        if (! is_array($decoded)) {
+            Log::warning('Opper chat completion returned invalid JSON.', [
+                'schema' => $schemaName,
+                'content' => mb_substr($content, 0, 500),
+            ]);
+
+            return null;
+        }
+
+        return $decoded;
     }
 
     private function request(): PendingRequest
